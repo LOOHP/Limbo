@@ -33,7 +33,8 @@
           "minecraft:windswept_gravelly_hills",
           "minecraft:windswept_hills",
           "minecraft:stony_peaks",
-          "minecraft:dappled_forest"
+          "minecraft:dappled_forest",
+          "minecraft:ice_caves"
         ]
       },
       "priority": 1

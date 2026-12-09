@@ -81,6 +81,11 @@
               "type": "minecraft:stray",
               "count": 4,
               "weight": 80
+            },
+            {
+              "type": "minecraft:frostbite",
+              "count": 4,
+              "weight": 25
             }
           ],
           "underground_water_creature": [

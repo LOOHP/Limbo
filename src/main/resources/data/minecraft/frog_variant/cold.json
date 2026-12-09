@@ -21,7 +21,8 @@
           "minecraft:end_highlands",
           "minecraft:end_midlands",
           "minecraft:small_end_islands",
-          "minecraft:end_barrens"
+          "minecraft:end_barrens",
+          "minecraft:ice_caves"
         ]
       },
       "priority": 1

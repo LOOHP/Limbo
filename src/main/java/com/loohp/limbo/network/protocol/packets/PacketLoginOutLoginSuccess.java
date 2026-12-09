@@ -62,6 +62,7 @@ public class PacketLoginOutLoginSuccess extends PacketOut {
 		DataTypeIO.writeString(output, username, StandardCharsets.UTF_8);
 		DataTypeIO.writeVarInt(output, 0);
 		DataTypeIO.writeUUID(output, sessionId);
+		output.writeByte(0); // No encryption or compression
 		
 		return buffer.toByteArray();
 	}

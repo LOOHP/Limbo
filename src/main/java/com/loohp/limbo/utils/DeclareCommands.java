@@ -22,6 +22,8 @@ package com.loohp.limbo.utils;
 import com.loohp.limbo.Limbo;
 import com.loohp.limbo.commands.CommandSender;
 import com.loohp.limbo.network.protocol.packets.PacketPlayOutDeclareCommands;
+import com.loohp.limbo.registry.BuiltInRegistries;
+import net.kyori.adventure.key.Key;
 
 import java.io.ByteArrayOutputStream;
 import java.io.DataOutputStream;
@@ -66,9 +68,8 @@ public class DeclareCommands {
 			output.writeByte(2 | 0x04 | 0x10);
 			DataTypeIO.writeVarInt(output, 0);
 			DataTypeIO.writeString(output, "arg", StandardCharsets.UTF_8);
-			DataTypeIO.writeVarInt(output, 5); //brigadier:string
-			DataTypeIO.writeVarInt(output, 2);
-			DataTypeIO.writeString(output, "minecraft:ask_server", StandardCharsets.UTF_8);
+			DataTypeIO.writeVarInt(output, BuiltInRegistries.COMMAND_ARGUMENT_TYPE.getId(Key.key("minecraft:greedy_string")));
+			DataTypeIO.writeVarInt(output, BuiltInRegistries.COMMAND_SUGGESTION_TYPE.getId(Key.key("minecraft:ask_server")));
 			i++;
 		}
 		

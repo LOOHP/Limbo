@@ -89,12 +89,13 @@ public class PacketPlayOutRespawn extends PacketOut {
 
 		DataTypeIO.writeVarInt(output, RegistryCustom.DIMENSION_TYPE.indexOf(world.getEnvironment().getKey()));
 		DataTypeIO.writeString(output, Key.key(world.getName()).toString(), StandardCharsets.UTF_8);
-		output.writeLong(hashedSeed);
-        output.writeByte((byte) gamemode.getId());
+		DataTypeIO.writeVarInt(output, gamemode.getId());
 		DataTypeIO.writeVarInt(output, gamemode.getId() + 1);
-		output.writeBoolean(isDebug);
 		output.writeBoolean(isFlat);
-		output.writeBoolean(copyMetaData);
+		output.writeBoolean(false);
+		DataTypeIO.writeVarInt(output, 0);
+		DataTypeIO.writeVarInt(output, 0);
+		output.writeByte(copyMetaData ? 3 : 0);
 		
 		return buffer.toByteArray();
 	}

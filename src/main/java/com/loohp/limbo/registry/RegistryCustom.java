@@ -38,6 +38,7 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.function.ToIntFunction;
 import java.util.regex.Pattern;
 
 public class RegistryCustom {
@@ -45,6 +46,7 @@ public class RegistryCustom {
     private static final Map<Key, RegistryCustom> REGISTRIES = new HashMap<>();
 
     public static final RegistryCustom BANNER_PATTERN = register("banner_pattern");
+    public static final RegistryCustom BLOCK_SOUND_SET = register("block_sound_set");
     public static final RegistryCustom BLOCK_STATE_PROVIDER = register("worldgen/block_state_provider");
     public static final RegistryCustom BLOCK_TRANSFORMER = register("block_transformer");
     public static final RegistryCustom CAT_SOUND_VARIANT = register("cat_sound_variant");
@@ -57,6 +59,7 @@ public class RegistryCustom {
     public static final RegistryCustom DAMAGE_TYPE = register("damage_type");
     public static final RegistryCustom DECORATED_POT_PATTERN = register("decorated_pot_pattern");
     public static final RegistryCustom DIMENSION_TYPE = register("dimension_type");
+    public static final RegistryCustom DISPENSE_BEHAVIOR = register("dispense_behavior");
     public static final RegistryCustom FROG_VARIANT = register("frog_variant");
     public static final RegistryCustom INSTRUMENT = register("instrument");
     public static final RegistryCustom JUKEBOX_SONG = register("jukebox_song");
@@ -69,6 +72,11 @@ public class RegistryCustom {
     public static final RegistryCustom WOLF_VARIANT = register("wolf_variant");
     public static final RegistryCustom WORLDGEN_BIOME = register("worldgen/biome");
     public static final RegistryCustom ZOMBIE_NAUTILUS_VARIANT = register("zombie_nautilus_variant");
+
+    private static final List<RegistryCustom> BUILT_IN_TAG_REGISTRIES = List.of(
+            new RegistryCustom(Key.key("block"), BuiltInRegistries.BLOCK::getId),
+            new RegistryCustom(Key.key("entity_type"), BuiltInRegistries.ENTITY_TYPE::getId),
+            new RegistryCustom(Key.key("item"), BuiltInRegistries.ITEM_REGISTRY::getExactId));
 
     private static RegistryCustom register(String identifier) {
         RegistryCustom registryCustom = new RegistryCustom(identifier);
@@ -84,14 +92,22 @@ public class RegistryCustom {
         return REGISTRIES.values();
     }
 
+    public static Collection<RegistryCustom> getTagRegistries() {
+        List<RegistryCustom> registries = new ArrayList<>(REGISTRIES.values());
+        registries.addAll(BUILT_IN_TAG_REGISTRIES);
+        return registries;
+    }
+
     private final Key identifier;
     private final Map<Key, net.querz.nbt.tag.Tag<?>> entries;
     private final Map<Key, List<Tag>> tags;
+    private final ToIntFunction<Key> builtInIds;
 
-    private RegistryCustom(Key identifier, Map<Key, net.querz.nbt.tag.Tag<?>> entries, Map<Key, List<Tag>> tags) {
+    private RegistryCustom(Key identifier, ToIntFunction<Key> builtInIds) {
         this.identifier = identifier;
-        this.entries = entries;
-        this.tags = tags;
+        this.builtInIds = builtInIds;
+        this.entries = Map.of();
+        this.tags = loadTags();
     }
 
     @SuppressWarnings("PatternValidation")
@@ -101,6 +117,7 @@ public class RegistryCustom {
 
     public RegistryCustom(Key identifier) {
         this.identifier = identifier;
+        this.builtInIds = null;
         this.entries = loadEntries();
         this.tags = loadTags();
     }
@@ -170,6 +187,9 @@ public class RegistryCustom {
     }
 
     public int indexOf(Key key) {
+        if (builtInIds != null) {
+            return builtInIds.applyAsInt(key);
+        }
         int i = 0;
         for (Key entryKey : entries.keySet()) {
             if (key.equals(entryKey)) {

@@ -21,6 +21,7 @@ package com.loohp.limbo.network.protocol.packets;
 
 import com.loohp.limbo.entity.EntityType;
 import com.loohp.limbo.location.Vector;
+import com.loohp.limbo.registry.BuiltInRegistries;
 import com.loohp.limbo.registry.PacketRegistry;
 import com.loohp.limbo.utils.DataTypeIO;
 
@@ -109,7 +110,11 @@ public class PacketPlayOutSpawnEntity extends PacketOut {
 		output.writeByte(PacketRegistry.getPacketId(getClass()));
 		DataTypeIO.writeVarInt(output, entityId);
 		DataTypeIO.writeUUID(output, uuid);
-		DataTypeIO.writeVarInt(output, type.getTypeId());
+		int typeId = BuiltInRegistries.ENTITY_TYPE.getId(type.getKey());
+		if (typeId < 0) {
+			throw new IOException("Unknown entity type: " + type);
+		}
+		DataTypeIO.writeVarInt(output, typeId);
 		output.writeDouble(x);
 		output.writeDouble(y);
 		output.writeDouble(z);

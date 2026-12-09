@@ -173,10 +173,8 @@ public class PacketPlayOutLogin extends PacketOut {
 		output.writeBoolean(doLimitedCrafting);
 		DataTypeIO.writeVarInt(output, RegistryCustom.DIMENSION_TYPE.indexOf(world.getEnvironment().getKey()));
 		DataTypeIO.writeString(output, Key.key(world.getName()).toString(), StandardCharsets.UTF_8);
-		output.writeLong(hashedSeed);
-        output.writeByte((byte) gamemode.getId());
+		DataTypeIO.writeVarInt(output, gamemode.getId());
 		DataTypeIO.writeVarInt(output, 0);
-		output.writeBoolean(isDebug);
 		output.writeBoolean(isFlat);
 		output.writeBoolean(false);
 		DataTypeIO.writeVarInt(output, portalCooldown);

@@ -60,7 +60,6 @@ import com.loohp.limbo.network.protocol.packets.PacketPlayInCloseWindow;
 import com.loohp.limbo.network.protocol.packets.PacketPlayInHeldItemChange;
 import com.loohp.limbo.network.protocol.packets.PacketPlayInItemName;
 import com.loohp.limbo.network.protocol.packets.PacketPlayInKeepAlive;
-import com.loohp.limbo.network.protocol.packets.PacketPlayInPickItem;
 import com.loohp.limbo.network.protocol.packets.PacketPlayInPluginMessaging;
 import com.loohp.limbo.network.protocol.packets.PacketPlayInPosition;
 import com.loohp.limbo.network.protocol.packets.PacketPlayInPositionAndLook;
@@ -99,7 +98,6 @@ import com.loohp.limbo.network.protocol.packets.ServerboundResourcePackPacket;
 import com.loohp.limbo.network.protocol.packets.ServerboundResourcePackPacket.Action;
 import com.loohp.limbo.player.Player;
 import com.loohp.limbo.player.PlayerInteractManager;
-import com.loohp.limbo.player.PlayerInventory;
 import com.loohp.limbo.registry.PacketRegistry;
 import com.loohp.limbo.registry.RegistryCustom;
 import com.loohp.limbo.utils.BungeecordAdventureConversionUtils;
@@ -575,7 +573,7 @@ public class ClientConnection implements Runnable {
                     sendPacket(registryDataPacket);
                 }
 
-                ClientboundUpdateTagsPacket updateTagsPacket = new ClientboundUpdateTagsPacket(RegistryCustom.getRegistries());
+                ClientboundUpdateTagsPacket updateTagsPacket = new ClientboundUpdateTagsPacket(RegistryCustom.getTagRegistries());
                 sendPacket(updateTagsPacket);
 
                 ClientboundFinishConfigurationPacket clientboundFinishConfigurationPacket = new ClientboundFinishConfigurationPacket();
@@ -832,30 +830,6 @@ public class ClientConnection implements Runnable {
                                     break;
                                 }
                             }
-                        } else if (packetIn instanceof PacketPlayInPickItem) {
-                            PacketPlayInPickItem packet = (PacketPlayInPickItem) packetIn;
-                            PlayerInventory inventory = player.getInventory();
-                            int slot = inventory.getUnsafe().b().applyAsInt(packet.getSlot());
-                            int i = player.getSelectedSlot();
-                            byte selectedSlot = -1;
-                            boolean firstRun = true;
-                            while (selectedSlot < 0 || (!firstRun && i == player.getSelectedSlot())) {
-                                ItemStack itemStack = inventory.getItem(i);
-                                if (itemStack == null) {
-                                    selectedSlot = (byte) i;
-                                    break;
-                                }
-                                if (++i >= 9) {
-                                    i = 0;
-                                }
-                            }
-                            if (selectedSlot < 0) {
-                                selectedSlot = player.getSelectedSlot();
-                            }
-                            ItemStack leavingHotbar = inventory.getItem(selectedSlot);
-                            inventory.setItem(selectedSlot, inventory.getItem(slot));
-                            inventory.setItem(slot, leavingHotbar);
-                            player.setSelectedSlot(selectedSlot);
                         } else if (packetIn instanceof PacketPlayInItemName) {
                             PacketPlayInItemName packet = (PacketPlayInItemName) packetIn;
                             if (player.getInventoryView().getTopInventory() instanceof AnvilInventory) {

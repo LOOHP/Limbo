@@ -43,6 +43,10 @@ public abstract class BuiltInRegistries {
 	public static final ItemRegistry ITEM_REGISTRY;
 	public static final MenuRegistry MENU_REGISTRY;
 	public static final DataComponentTypeRegistry DATA_COMPONENT_TYPE;
+	public static final BuiltInRegistries COMMAND_ARGUMENT_TYPE;
+	public static final BuiltInRegistries COMMAND_SUGGESTION_TYPE;
+	public static final BuiltInRegistries ENTITY_TYPE;
+	public static final BuiltInRegistries BLOCK;
 	
 	static {
 		String name = "reports/registries.json";
@@ -52,6 +56,10 @@ public abstract class BuiltInRegistries {
 		BiMap<Key, Integer> itemIds = HashBiMap.create();
 		Map<Key, Integer> menuIds = new HashMap<>();
 		BiMap<Key, Integer> dataComponentTypeIds = HashBiMap.create();
+		Map<Key, Integer> commandArgumentIds = new HashMap<>();
+		Map<Key, Integer> commandSuggestionIds = new HashMap<>();
+		Map<Key, Integer> entityIds = new HashMap<>();
+		Map<Key, Integer> blockIds = new HashMap<>();
 
 		InputStream inputStream = Limbo.class.getClassLoader().getResourceAsStream(name);
 		if (inputStream == null) {
@@ -59,6 +67,10 @@ public abstract class BuiltInRegistries {
 		}
 		try (InputStreamReader reader = new InputStreamReader(inputStream, StandardCharsets.UTF_8)) {
 			JSONObject json = (JSONObject) new JSONParser().parse(reader);
+			loadIds(json, "minecraft:command_argument_type", commandArgumentIds);
+			loadIds(json, "minecraft:command_suggestion_type", commandSuggestionIds);
+			loadIds(json, "minecraft:entity_type", entityIds);
+			loadIds(json, "minecraft:block", blockIds);
 			
 			JSONObject blockEntityJson = (JSONObject) ((JSONObject) json.get("minecraft:block_entity_type")).get("entries");
 			for (Object obj : blockEntityJson.keySet()) {
@@ -96,9 +108,34 @@ public abstract class BuiltInRegistries {
 		ITEM_REGISTRY = new ItemRegistry(defaultItemKey, itemIds);
 		MENU_REGISTRY = new MenuRegistry(menuIds);
 		DATA_COMPONENT_TYPE = new DataComponentTypeRegistry(dataComponentTypeIds);
+		COMMAND_ARGUMENT_TYPE = new ExactIdRegistry(commandArgumentIds);
+		COMMAND_SUGGESTION_TYPE = new ExactIdRegistry(commandSuggestionIds);
+		ENTITY_TYPE = new ExactIdRegistry(entityIds);
+		BLOCK = new ExactIdRegistry(blockIds);
+	}
+
+	private static void loadIds(JSONObject report, String registry, Map<Key, Integer> ids) {
+		JSONObject entries = (JSONObject) ((JSONObject) report.get(registry)).get("entries");
+		for (Object key : entries.keySet()) {
+			ids.put(Key.key(key.toString()), ((Number) ((JSONObject) entries.get(key)).get("protocol_id")).intValue());
+		}
 	}
 
 	public abstract int getId(Key key);
+
+	private static class ExactIdRegistry extends BuiltInRegistries {
+
+		private final Map<Key, Integer> ids;
+
+		private ExactIdRegistry(Map<Key, Integer> ids) {
+			this.ids = ids;
+		}
+
+		@Override
+		public int getId(Key key) {
+			return ids.getOrDefault(key, -1);
+		}
+	}
 	
     public static class BlockEntityRegistry extends BuiltInRegistries {
 
@@ -143,6 +180,10 @@ public abstract class BuiltInRegistries {
 
 		public Key getDefaultKey() {
 			return defaultKey;
+		}
+
+		public int getExactId(Key key) {
+			return itemIds.getOrDefault(key, -1);
 		}
 
 		@Override
