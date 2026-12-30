@@ -197,7 +197,7 @@ public class DataTypeIO {
 	}
 	
 	public static void writeBlockPosition(DataOutputStream out, BlockPosition position) throws IOException {
-        out.writeLong(((position.getX() & 0x3FFFFFF) << 38) | ((position.getZ() & 0x3FFFFFF) << 12) | (position.getY() & 0xFFF));
+		out.writeLong(((position.getX() & 0x3FFFFFFL) << 38) | ((position.getZ() & 0x3FFFFFFL) << 12) | (position.getY() & 0xFFF));
 	}
 
 	public static BlockPosition readBlockPosition(DataInputStream in) throws IOException {
